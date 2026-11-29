@@ -12,12 +12,27 @@ import {
 
 const SETTINGS_KEY = 'purkins-price-calculator-settings-v1';
 
+// The exact numeric input remains authoritative. The slider expands for higher
+// values and keeps that scale stable while dragging back down.
+export function markupSliderState(raw, previousMax = 100) {
+  if (typeof raw !== 'string' || !raw.trim()) return null;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < 0) return null;
+  const expanded = Math.ceil(value / 50) * 50;
+  const max = Math.max(100, previousMax, Number.isFinite(expanded) ? expanded : value);
+  const position = Math.min(max, Math.round(value));
+  return { max, position, progress: position / max * 100 };
+}
+
 export function initPriceCalculator(root) {
   if (!root) return;
   const find = (selector) => root.querySelector(selector);
   const amount = find('[data-amount]');
   const rate = find('[data-rate]');
   const markup = find('[data-markup]');
+  const markupSlider = find('[data-markup-slider]');
+  const markupMid = find('[data-markup-mid]');
+  const markupMax = find('[data-markup-max]');
   const overhead = find('[data-overhead]');
   const symbol = find('[data-symbol]');
   const costLabel = find('[data-cost-label]');
@@ -169,6 +184,16 @@ export function initPriceCalculator(root) {
   }
 
   function refresh() {
+    if (markupSlider) {
+      const state = markupSliderState(markup.value, Number(markupSlider.max));
+      if (state) {
+        markupSlider.max = String(state.max);
+        markupSlider.value = String(state.position);
+        markupSlider.style.setProperty('--markup-progress', state.progress + '%');
+        if (markupMid) markupMid.textContent = (state.max / 2).toLocaleString('en-ZM') + '%';
+        if (markupMax) markupMax.textContent = state.max.toLocaleString('en-ZM') + '%';
+      }
+    }
     latest = calculateRetailPrice(amount.value, currency, rate.value, markup.value, roundingStepZmw, overhead.value);
     for (const button of root.querySelectorAll('[data-rounding-step]')) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.roundingStep) === roundingStepZmw));
@@ -308,6 +333,11 @@ export function initPriceCalculator(root) {
   }
 
   amount.addEventListener('input', refresh);
+  markupSlider?.addEventListener('input', () => {
+    markup.value = markupSlider.value;
+    persistSettings();
+    refresh();
+  });
   for (const field of [rate, markup, overhead]) {
     field.addEventListener('input', () => { persistSettings(); refresh(); });
   }

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { markupSliderState } from '../../../public/admin/price-calculator-app.mjs';
 import {
   calculateZmwSalePrice, calculateSellingPrice, calculateRetailPrice,
   roundUpKwacha, DEFAULT_ROUNDING_STEP_ZMW, ROUNDING_STEPS_ZMW,
@@ -41,6 +42,23 @@ describe('Purkins offline price calculator', () => {
     for (const markup of [40, 50, 60, 70, 80]) {
       expect(component).toContain('data-preset="' + markup + '"');
     }
+  });
+  it('keeps an intuitive slider scale without limiting exact markup', () => {
+    expect(markupSliderState('40')).toEqual({ max: 100, position: 40, progress: 40 });
+    expect(markupSliderState('37.5')).toEqual({ max: 100, position: 38, progress: 38 });
+    expect(markupSliderState('125')).toMatchObject({ max: 150, position: 125 });
+    expect(markupSliderState('40', 150)).toMatchObject({ max: 150, position: 40 });
+    expect(markupSliderState('0')).toEqual({ max: 100, position: 0, progress: 0 });
+    for (const invalid of ['', ' ', '-1', 'Infinity']) expect(markupSliderState(invalid)).toBeNull();
+  });
+  it('offers a labelled native range control with live two-way markup wiring', () => {
+    const component = readFileSync(new URL('./PriceCalculator.astro', import.meta.url), 'utf8');
+    const controller = readFileSync(new URL('../../../public/admin/price-calculator-app.mjs', import.meta.url), 'utf8');
+    expect(component).toContain('for="pk-markup-slider"');
+    expect(component).toMatch(/data-markup-slider type="range" min="0" max="100" step="1"/);
+    expect(controller).toContain("markupSlider?.addEventListener('input'");
+    expect(controller).toContain('markup.value = markupSlider.value;');
+    expect(controller).toContain('markupSliderState(markup.value, Number(markupSlider.max))');
   });
   it('rejects missing, negative, zero rate or nonfinite inputs', () => {
     for (const values of [
