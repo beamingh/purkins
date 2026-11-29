@@ -7,11 +7,14 @@
   <div class="pk-pricing__settings">
     <label class="pk-pricing__label" for="pk-zar-rate">ZAR to ZMW rate <small>Kwacha for 1 rand</small></label>
     <input id="pk-zar-rate" data-rate type="number" inputmode="decimal" min="0.000001" step="any" value="1.21" autocomplete="off" />
-    <label class="pk-pricing__label" for="pk-markup">Markup (%) <small>Percentage added to cost</small></label>
+    <label class="pk-pricing__label" for="pk-markup">Markup (%) <small>Type any percentage</small></label>
     <input id="pk-markup" data-markup type="number" inputmode="decimal" min="0" step="any" value="60" autocomplete="off" />
     <label class="pk-pricing__label" for="pk-overhead">Sourcing overhead (K) <small>Transport or tax allocated per item</small></label>
     <input id="pk-overhead" data-overhead type="number" inputmode="decimal" min="0" step="0.01" value="0" autocomplete="off" />
-    <div class="pk-pricing__presets" aria-label="Markup presets">
+    <div class="pk-pricing__presets" role="group" aria-label="Quick markup presets">
+      <span class="pk-pricing__label">Quick presets</span>
+      <button type="button" data-preset="40">40%</button>
+      <button type="button" data-preset="50">50%</button>
       <button type="button" data-preset="60">60%</button>
       <button type="button" data-preset="70">70%</button>
       <button type="button" data-preset="80">80%</button>
@@ -114,7 +117,7 @@
   .pk-pricing__settings>[data-markup]{grid-column:2;grid-row:2}
   .pk-pricing__settings>.pk-pricing__label:nth-of-type(3){grid-column:1/-1;grid-row:3}
   .pk-pricing__settings>[data-overhead]{grid-column:1/-1;grid-row:4}
-  .pk-pricing__presets{grid-column:1/-1;grid-row:5;display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.25rem}
+  .pk-pricing__presets{grid-column:1/-1;grid-row:5;display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin-top:.25rem}
   .pk-pricing__rounding{grid-column:1/-1;grid-row:6;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:.35rem}
   .pk-pricing__rounding-buttons{display:flex;gap:.35rem;flex-wrap:wrap}
   .pk-pricing__rounding-buttons button{font-size:.8rem;font-weight:700;padding:.45rem .7rem;background:#fff}

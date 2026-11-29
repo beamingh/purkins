@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   calculateZmwSalePrice, calculateSellingPrice, calculateRetailPrice,
@@ -22,9 +23,24 @@ describe('Purkins offline price calculator', () => {
     expect(DEFAULT_ZAR_TO_ZMW).toBe(1.21);
     expect(DEFAULT_MARKUP_PERCENT).toBe(60);
   });
-  it('supports zero and noninteger markup', () => {
+  it('supports zero, lower, fractional and above-preset markup', () => {
     expect(calculateZmwSalePrice(200, 1.21, 0)?.saleZmw).toBe(242);
     expect(calculateZmwSalePrice(10, 1.21, 75)?.saleZmw).toBe(21.18);
+    for (const [markup, sale] of [[40, 140], [50, 150], [37.5, 137.5], [125, 225]]) {
+      expect(calculateRetailPrice(100, 'ZMW', 1.21, markup, 0)?.roundedSaleZmw).toBe(sale);
+    }
+  });
+  it('offers lower quick presets and an unrestricted nonnegative decimal markup input', () => {
+    const component = readFileSync(new URL('./PriceCalculator.astro', import.meta.url), 'utf8');
+    const field = component.match(/<input[^>]*data-markup[^>]*>/)?.[0] ?? '';
+    expect(field).toContain('type="number"');
+    expect(field).toContain('min="0"');
+    expect(field).toContain('step="any"');
+    expect(field).not.toMatch(/\bmax=/);
+    expect(component).toContain('Type any percentage');
+    for (const markup of [40, 50, 60, 70, 80]) {
+      expect(component).toContain('data-preset="' + markup + '"');
+    }
   });
   it('rejects missing, negative, zero rate or nonfinite inputs', () => {
     for (const values of [
@@ -42,6 +58,11 @@ describe('currency modes and device-local history', () => {
   const sample = (amount, currency = 'ZAR', extras = {}) => ({
     id: String(amount) + currency, amount, currency, rate: 1.21, markup: 60,
     source: 'auto', savedAt: '2026-11-18T12:00:00.000Z', ...extras,
+  });
+
+  it('retains custom markup in saved history', () => {
+    const entries = normalizeHistory([sample(100, 'ZMW', { markup: 37.5, roundingStepZmw: 0 })]);
+    expect(entries[0]).toMatchObject({ markup: 37.5, saleZmw: 137.5 });
   });
 
   it('calculates a Kwacha cost without converting it again', () => {
