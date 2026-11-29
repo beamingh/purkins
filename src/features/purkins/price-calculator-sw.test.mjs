@@ -104,9 +104,10 @@ describe('Purkins offline calculator service worker cache recovery', () => {
   it('cleans obsolete caches on activation and keeps only current offline assets', async () => {
     const sw = workerHarness();
     sw.cacheStores.set('purkins-pricing-v3', new Map());
+    sw.cacheStores.set('purkins-pricing-v6', new Map());
     await sw.install();
     await sw.activate();
-    expect([...sw.cacheStores.keys()]).toEqual(['purkins-pricing-v6']);
+    expect([...sw.cacheStores.keys()]).toEqual(['purkins-pricing-v7']);
   });
 
   it('returns cached module only when the network fails', async () => {
@@ -132,7 +133,7 @@ describe('Purkins offline calculator service worker cache recovery', () => {
   it('does not downgrade to stale cached JavaScript if an online cache write fails', async () => {
     const sw = workerHarness();
     await sw.install();
-    const store = sw.cacheStores.get('purkins-pricing-v6');
+    const store = sw.cacheStores.get('purkins-pricing-v7');
     store.set('/admin/price-calculator-core.mjs', okResponse('/admin/price-calculator-core.mjs', 'STALE'));
     sw.setNetwork(async () => okResponse('/admin/price-calculator-core.mjs', 'FRESH'));
     // The implementation should keep returning the fetched response even if

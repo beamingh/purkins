@@ -7,11 +7,22 @@
   <div class="pk-pricing__settings">
     <label class="pk-pricing__label" for="pk-zar-rate">ZAR to ZMW rate <small>Kwacha for 1 rand</small></label>
     <input id="pk-zar-rate" data-rate type="number" inputmode="decimal" min="0.000001" step="any" value="1.21" autocomplete="off" />
-    <label class="pk-pricing__label" for="pk-markup">Markup (%) <small>Percentage added to cost</small></label>
+    <label class="pk-pricing__label" for="pk-markup">Markup (%) <small>Type any percentage</small></label>
     <input id="pk-markup" data-markup type="number" inputmode="decimal" min="0" step="any" value="60" autocomplete="off" />
     <label class="pk-pricing__label" for="pk-overhead">Sourcing overhead (K) <small>Transport or tax allocated per item</small></label>
     <input id="pk-overhead" data-overhead type="number" inputmode="decimal" min="0" step="0.01" value="0" autocomplete="off" />
-    <div class="pk-pricing__presets" aria-label="Markup presets">
+    <div class="pk-pricing__markup-range">
+      <label class="pk-pricing__sr" for="pk-markup-slider">Adjust markup percentage</label>
+      <input id="pk-markup-slider" data-markup-slider type="range" min="0" max="100" step="1" value="60" aria-describedby="pk-markup-slider-help" />
+      <div class="pk-pricing__range-scale" aria-hidden="true">
+        <span>0%</span><span data-markup-mid>50%</span><span data-markup-max>100%</span>
+      </div>
+      <p id="pk-markup-slider-help">Drag to adjust in 1% steps, or type an exact percentage above.</p>
+    </div>
+    <div class="pk-pricing__presets" role="group" aria-label="Quick markup presets">
+      <span class="pk-pricing__label">Quick presets</span>
+      <button type="button" data-preset="40">40%</button>
+      <button type="button" data-preset="50">50%</button>
       <button type="button" data-preset="60">60%</button>
       <button type="button" data-preset="70">70%</button>
       <button type="button" data-preset="80">80%</button>
@@ -114,13 +125,23 @@
   .pk-pricing__settings>[data-markup]{grid-column:2;grid-row:2}
   .pk-pricing__settings>.pk-pricing__label:nth-of-type(3){grid-column:1/-1;grid-row:3}
   .pk-pricing__settings>[data-overhead]{grid-column:1/-1;grid-row:4}
-  .pk-pricing__presets{grid-column:1/-1;grid-row:5;display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.25rem}
-  .pk-pricing__rounding{grid-column:1/-1;grid-row:6;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:.35rem}
+  .pk-pricing__markup-range{grid-column:1/-1;grid-row:5;min-width:0;margin:.35rem 0}
+  .pk-pricing__range-scale{display:flex;justify-content:space-between;font-size:.75rem;font-weight:600;color:#57534e;font-variant-numeric:tabular-nums}
+  .pk-pricing__markup-range p{margin:.4rem 0 0;font-size:.73rem;color:#57534e}
+  .pk-pricing__presets{grid-column:1/-1;grid-row:6;display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin-top:.25rem}
+  .pk-pricing__rounding{grid-column:1/-1;grid-row:7;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:.35rem}
   .pk-pricing__rounding-buttons{display:flex;gap:.35rem;flex-wrap:wrap}
   .pk-pricing__rounding-buttons button{font-size:.8rem;font-weight:700;padding:.45rem .7rem;background:#fff}
   .pk-pricing__rounding-buttons button[aria-pressed=true]{background:#111827;color:#fff;border-color:#111827}
-  .pk-pricing__hint{grid-column:1/-1;grid-row:7;margin:0;color:#6b7280;font-size:.74rem}
+  .pk-pricing__hint{grid-column:1/-1;grid-row:8;margin:0;color:#6b7280;font-size:.74rem}
   .pk-pricing input {box-sizing:border-box;width:100%;min-width:0;border:1px solid #c9c4bb;background:#fff;border-radius:.55rem;color:#111827;font:inherit;padding:.6rem .7rem}
+  .pk-pricing input[data-markup-slider]{appearance:none;-webkit-appearance:none;height:44px;margin:0;padding:0;border:0;background:transparent;cursor:pointer;accent-color:#111827;--markup-progress:60%}
+  .pk-pricing input[data-markup-slider]::-webkit-slider-runnable-track{height:10px;border-radius:999px;background:linear-gradient(to right,#111827 0%,#111827 var(--markup-progress),#ddd8d0 var(--markup-progress),#ddd8d0 100%)}
+  .pk-pricing input[data-markup-slider]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;margin-top:-10px;border:3px solid #fff;border-radius:50%;background:#111827;box-shadow:0 0 0 1px #111827,0 2px 5px #0003}
+  .pk-pricing input[data-markup-slider]::-moz-range-track{height:10px;border-radius:999px;background:#ddd8d0}
+  .pk-pricing input[data-markup-slider]::-moz-range-progress{height:10px;border-radius:999px;background:#111827}
+  .pk-pricing input[data-markup-slider]::-moz-range-thumb{width:24px;height:24px;border:3px solid #fff;border-radius:50%;background:#111827;box-shadow:0 0 0 1px #111827,0 2px 5px #0003}
+  @media(forced-colors:active){.pk-pricing input[data-markup-slider]{appearance:auto;-webkit-appearance:auto}}
   .pk-pricing button{font:inherit;border-radius:.55rem;border:1px solid #d1d5db;cursor:pointer;padding:.65rem .85rem;background:#fff;color:#111827}
   .pk-pricing button:disabled{opacity:.4;cursor:not-allowed}
   .pk-pricing input:focus-visible,.pk-pricing button:focus-visible,.pk-pricing a:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
@@ -180,9 +201,10 @@
   @media(min-width:760px){.pk-pricing__settings{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(178px,1.1fr)}
     .pk-pricing__settings>.pk-pricing__label:nth-of-type(3){grid-column:3;grid-row:1}
     .pk-pricing__settings>[data-overhead]{grid-column:3;grid-row:2}
-    .pk-pricing__presets{grid-column:1/-1;grid-row:3;margin:0}
-    .pk-pricing__rounding{grid-column:1/-1;grid-row:4}
-    .pk-pricing__hint{grid-column:1/-1;grid-row:5}}
+    .pk-pricing__markup-range{grid-column:1/-1;grid-row:3}
+    .pk-pricing__presets{grid-column:1/-1;grid-row:4;margin:0}
+    .pk-pricing__rounding{grid-column:1/-1;grid-row:5}
+    .pk-pricing__hint{grid-column:1/-1;grid-row:6}}
 </style>
 
 <script is:inline type="module">
